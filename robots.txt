@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://moar-design.kr/sitemap.xml
