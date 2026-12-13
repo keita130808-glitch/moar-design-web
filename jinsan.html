@@ -395,6 +395,9 @@ dialog svg{width:26px;height:21px}
 }
 @media(max-width:360px){.brand{width:112px}h2{font-size:19px}.back{gap:5px}.kicker{font-size:11px}}
 </style>
+<style id="v16">
+@media(min-width:761px){header{position:sticky;top:0;z-index:4;background:var(--sand)}.tabs{top:var(--head16,80px)}}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
@@ -411,8 +414,8 @@ dialog svg{width:26px;height:21px}
  </defs>
 </svg>
 
-<header><a href="./" class="brand" aria-label="모아르디자인 홈"><svg><use href="#brand"/></svg></a>
-<a href="./#projects" class="back">전체 프로젝트 <svg><use href="#diag"/></svg></a>
+<header><a href="./index.html" class="brand" aria-label="모아르디자인 홈"><svg><use href="#brand"/></svg></a>
+<a href="./index.html#projects" class="back">전체 프로젝트 <svg><use href="#diag"/></svg></a>
 <a class="talk" href="https://talk.naver.com/wfw1qyp" target="_blank" rel="noopener noreferrer" aria-label="네이버 톡톡으로 상담하기 (새 창)"><svg><use href="#talkMark"/></svg>상담 문의</a></header>
 <main>
 <div class="intro">
@@ -431,7 +434,7 @@ dialog svg{width:26px;height:21px}
  <div class="row"><figure><video controls playsinline muted preload="none" width="720" height="1280" aria-label="복도 정원을 밝히는 둥근 조명" src="moar3/f7-03.mp4?v=7" poster="moar3/f7-03.webp?v=7"></video><figcaption><i>01</i>복도 정원을 밝히는 둥근 조명<small>9초</small></figcaption></figure><figure><video controls playsinline muted preload="none" width="720" height="1280" aria-label="거실 창가에서 숨은 문까지 이어지는 월넛 벽" src="moar3/f7-06.mp4?v=7" poster="moar3/f7-06.webp?v=7"></video><figcaption><i>02</i>거실 창가에서 숨은 문까지 이어지는 월넛 벽<small>7초</small></figcaption></figure><figure><video controls playsinline muted preload="none" width="720" height="1280" aria-label="거실에서 바라본 대면형 주방과 아일랜드" src="moar3/f7-09.mp4?v=7" poster="moar3/f7-09.webp?v=7"></video><figcaption><i>03</i>거실에서 바라본 대면형 주방과 아일랜드<small>13초</small></figcaption></figure></div>
 </section>
 </main>
-<footer><a href="./#projects"><svg><use href="#arr"/></svg>다른 시공사례 보기</a><a href="./">© MOAR DESIGN</a></footer>
+<footer><a href="./index.html#projects"><svg><use href="#arr"/></svg>다른 시공사례 보기</a><a href="./index.html">© MOAR DESIGN</a></footer>
 <dialog aria-labelledby="shotName">
  <div class="line"><p id="shotName" aria-live="polite"></p><button id="exit" aria-label="닫기"><svg><use href="#cross"/></svg></button></div>
  <img alt="">
@@ -464,7 +467,7 @@ function render(key){
  grid.classList.toggle('portrait',room==='entry'||room==='bath');
  $('#glance').classList.toggle('portrait',grid.classList.contains('portrait'));
  $('#glance').innerHTML=homes.map(({photos},i)=>'<button data-preview="'+i+'" aria-label="'+homes[i].name+' '+labels[room]+' 확대 비교"><img src="'+photos[room]+'" alt="">0'+(i+1)+' &nbsp;'+['복도 정원','월넛 벽','대면형 주방'][i]+'</button>').join('');
- grid.innerHTML=homes.map(({id,name,photos},i)=>'<article><div class="label"><i>0'+(i+1)+'</i>'+name+'</div><button data-compare="'+i+'" aria-label="'+name+' '+labels[room]+' 사진 확대"><img src="'+photos[room]+'" alt="'+titles[room][i]+'"><span aria-hidden="true">+</span></button><h3>'+titles[room][i]+'</h3><p>'+details[room][i]+'</p><a class="details" href="./#project-'+id+'" aria-label="'+name+' 시공사례 보기">이 집 더 보기 <svg><use href="#diag"/></svg></a></article>').join('');
+ grid.innerHTML=homes.map(({id,name,photos},i)=>'<article><div class="label"><i>0'+(i+1)+'</i>'+name+'</div><button data-compare="'+i+'" aria-label="'+name+' '+labels[room]+' 사진 확대"><img src="'+photos[room]+'" alt="'+titles[room][i]+'"><span aria-hidden="true">+</span></button><h3>'+titles[room][i]+'</h3><p>'+details[room][i]+'</p><a class="details" href="./index.html#project-'+id+'" aria-label="'+name+' 시공사례 보기">이 집 더 보기 <svg><use href="#diag"/></svg></a></article>').join('');
 }
 function zoom(i){
  pause();current=(i+3)%3;
@@ -494,4 +497,4 @@ dialog.addEventListener('touchend',e=>{
 },{passive:true});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 </script>
-<script defer src="moar-stats-v11.js" data-case="Jinsan"></script></body></html>
+<script>new ResizeObserver(([entry])=>document.documentElement.style.setProperty('--head16',Math.max(0,entry.target.getBoundingClientRect().bottom-entry.target.getBoundingClientRect().top-1)+'px')).observe(document.querySelector('header'));</script><script defer src="moar-stats-v11.js" data-case="Jinsan"></script></body></html>
