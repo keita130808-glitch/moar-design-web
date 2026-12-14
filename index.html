@@ -1785,18 +1785,26 @@ const lookup=w=>[w.name,w.place,placeName(w),district(w),w.feature,w.head,countO
 const indexOfWork=Object.fromEntries(works.map(w=>[w.id,lookup(w)]));
 const galleryRank=new Map(all('.archiveNav a[data-detail]').map((a,i)=>[Number(a.dataset.detail),i]));
 const mainGallery=[...works].sort((a,b)=>(galleryRank.get(a.id)??works.length)-(galleryRank.get(b.id)??works.length));
+// Keep the unfiltered gallery and hero independent of start-date ranking.
+const areaStartRank={
+ 30:new Map([209838,193557,198174,191541,199822,185620,181880,176327,176969,166686].map((id,i)=>[id,i])),
+ 40:new Map([207451,207705,9032,212644].map((id,i)=>[id,i]))
+};
 function groupFor(which=collection){
  if(which==='all'&&!activeFind())return mainGallery;
  const keys=queryBox.value.trim().split(/\s+/g).map(clean).filter(Boolean),zone=roomPick.value;
  const priority=chosenRegion?five.find(c=>district(works.find(w=>w.id===c.id))===chosenRegion)?.id:null;
  const candidates=priority?[...works].sort((a,b)=>Number(b.id===priority)-Number(a.id===priority)):works;
- return candidates.filter(w=>{
+ const matches=candidates.filter(w=>{
   if(chosenRegion&&district(w)!==chosenRegion)return false;
   if(filter&&!(filter===50?w.area>=50:Math.floor(w.area/10)*10===filter))return false;
   if(zone&&!chosen(w))return false;
   if(keys.length&&!keys.every(key=>indexOfWork[w.id].some(t=>t.includes(key))))return false;
   return which==='film'?facts[w.id].film:which==='new'?!!w.recent:which==='design'?facts[w.id].design:true
  });
+ const rank=areaStartRank[filter];
+ if(rank)matches.sort((a,b)=>(rank.get(a.id)??rank.size)-(rank.get(b.id)??rank.size));
+ return matches;
 }
 function collectionNav(){
  const list=[['all','전체'],['design','설계 과정'],['film','영상'],['new','새 사례']];
