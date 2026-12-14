@@ -1332,12 +1332,28 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
 .complexBar{display:flex;gap:clamp(20px,3.6vw,60px);margin-bottom:clamp(28px,3.3vw,60px);border-bottom:1px solid var(--line)}
 .complexBar button{font-size:clamp(14px,1.25vw,21px);padding:0 0 3px;min-height:50px;color:var(--muted);letter-spacing:-.02em}
 .complexBar button[aria-pressed=true]{color:var(--ink);box-shadow:0 2px 0 currentColor;font-weight:600}
-#hanTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw}
-#hanTiles figure>div{aspect-ratio:5/4;overflow:hidden}
-#hanTiles img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;transition:transform .9s var(--reveal)}
-#hanTiles figcaption{display:flex;align-items:center;gap:13px;margin-top:12px;font-size:clamp(15px,1.22vw,21px)}
-#hanTiles i{font:500 23px var(--serif);color:var(--clay)}
-@media(max-width:600px){.complexBar{justify-content:space-around;gap:6px}.complexBar button{font-size:clamp(13px,3.7vw,16px)}#hanTiles figure>div{aspect-ratio:3/4}#hanTiles figcaption{gap:7px;font-size:14px}#hanTiles i{font-size:19px}}
+:is(#hanTiles,#neuTiles){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw}
+:is(#hanTiles,#neuTiles) figure>div{aspect-ratio:5/4;overflow:hidden}
+:is(#hanTiles,#neuTiles) img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;transition:transform .9s var(--reveal)}
+:is(#hanTiles,#neuTiles) figcaption{display:flex;align-items:center;gap:13px;margin-top:12px;font-size:clamp(15px,1.22vw,21px)}
+:is(#hanTiles,#neuTiles) i{font:500 23px var(--serif);color:var(--clay)}
+@media(max-width:600px){.complexBar{justify-content:space-around;gap:6px}.complexBar button{font-size:clamp(13px,3.7vw,16px)}:is(#hanTiles,#neuTiles) figure>div{aspect-ratio:3/4}:is(#hanTiles,#neuTiles) figcaption{gap:7px;font-size:14px}:is(#hanTiles,#neuTiles) i{font-size:19px}}
+</style><style>
+@media(min-width:701px){.complexBar button{display:inline-block}}
+.complexIntro{margin-bottom:clamp(20px,2.5vw,48px);max-width:54em}
+#jinsan .complexIntro h2{font:500 clamp(26px,2.6vw,52px)/1.35 var(--sans, Pretendard, sans-serif);letter-spacing:-.045em;margin:10px 0 13px}
+.complexIntro p:last-child{font-size:clamp(15px,1.16vw,21px);line-height:1.8;color:var(--muted);letter-spacing:-.01em;word-break:keep-all}
+#neuTiles figure>div{aspect-ratio:1/1}
+#neuTiles figure:last-child img{object-position:0% 50%}
+#jinsan .jFeature>div+div{max-width:34em;word-break:keep-all}
+@media(max-width:700px){
+ .complexBar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .complexBar button{display:block;line-height:1.5;font-size:clamp(14px,3.8vw,16px);min-height:64px}
+ .complexBar button span{display:block;white-space:nowrap}
+ .complexBar button span+span{font-size:.87em}
+ .complexIntro br{display:none}
+ #neuTiles figure>div{aspect-ratio:3/4}
+}
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
@@ -1487,13 +1503,16 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
 </div></div>
 </section>
 <section id="jinsan" class="block page" aria-label="단지별 비교">
+  <div class="complexIntro"><p class="over">모아르디자인 &nbsp; / &nbsp; 단지별 시공사례</p>
+  <h2>세 단지, 일곱 집의 설계</h2><p>모아르는 진산마을에서 세 집을, 서울숲 한진타운과 느티마을에서 두 집씩을 시공했습니다. <br>같은 단지에서도 현관과 주방, 수납을 어떻게 다르게 설계했는지 살펴보세요.</p></div>
   <div class="complexBar" role="group" aria-label="비교할 단지 선택">
-    <button type="button" aria-pressed="true" aria-controls="jinPick" data-complex="jinPick">진산마을 삼성 5차</button>
-    <button type="button" aria-pressed="false" aria-controls="hanPick" data-complex="hanPick">서울숲 한진타운</button>
+    <button type="button" aria-pressed="true" aria-controls="jinPick" data-complex="jinPick"><span>진산마을</span> <span>삼성 5차</span></button>
+    <button type="button" aria-pressed="false" aria-controls="hanPick" data-complex="hanPick"><span>서울숲</span> <span>한진타운</span></button>
+    <button type="button" aria-pressed="false" aria-controls="neuPick" data-complex="neuPick"><span>느티마을</span> <span>공무원 3단지</span></button>
   </div>
   <a id="jinPick" href="jinsan.html">
    <div class="jFeature"><div><p class="over">진산마을 삼성 5차 &nbsp; / &nbsp; 50평</p><h2 id="jTitle" lang="en">Three <i>Homes</i></h2></div>
-    <div><h3>같은 단지, 세 집의 다른 선택</h3><p>거실과 주방, 현관과 욕실을 공간별로 나란히 살펴보세요.</p></div></div>
+    <div><h3>같은 단지, 세 집의 다른 선택</h3><p>같은 50평에 복도 정원, 문을 숨긴 월넛 벽, 양쪽으로 오가는 주방을 각각 만들었습니다.</p></div></div>
    <div id="jTiles"></div>
    <span class="rule">진산마을 세 집 비교하기 <svg aria-hidden="true"><use href="#arr"/></svg></span>
   </a>
@@ -1502,6 +1521,12 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
    <div><h3>싱크대 앞에 서면 무엇이 보일까요?</h3><p>주방 창을 마주하는 집과 거실을 마주하는 집을 비교해 보세요.</p></div></div>
    <div id="hanTiles"><figure><div><img loading="lazy" src="moar3/9fc00b7bf64305544d.webp" alt="창 아래에 둔 싱크대"></div><figcaption><i>I</i>31평</figcaption></figure><figure><div><img loading="lazy" src="moar3/ee3ddeb9df147c6134.webp" alt="거실을 향해 돌린 싱크대"></div><figcaption><i>II</i>23평</figcaption></figure></div>
    <span class="rule">서울숲 한진타운 두 집 비교하기 <svg aria-hidden="true"><use href="#arr"/></svg></span>
+  </a>
+  <a id="neuPick" href="neuti.html" hidden>
+   <div class="jFeature"><div><p class="over">느티마을 공무원 3단지 &nbsp; / &nbsp; 25평 · 28평</p><h2 lang="en">Two <i>Homes</i></h2></div>
+    <div><h3>현관문을 열면 어디까지 보일까요?</h3><p>복도 끝까지 열린 현관과 아치형 중문을 둔 현관을 나란히 살펴보세요.</p></div></div>
+   <div id="neuTiles"><figure><div><img loading="lazy" src="moar3/700d607b9b8ae85e39.webp" alt="신발장 하부 조명과 나무 문틀 너머로 보이는 복도 끝 창"></div><figcaption><i>I</i>25평</figcaption></figure><figure><div><img loading="lazy" src="moar3/g7103.webp" alt="아치형 모루유리 중문과 흰 신발장 사이의 나무 선반"></div><figcaption><i>II</i>28평</figcaption></figure></div>
+   <span class="rule">느티마을 두 집 비교하기 <svg aria-hidden="true"><use href="#arr"/></svg></span>
   </a>
  </section>
  <section id="notes" aria-labelledby="notesTitle">
