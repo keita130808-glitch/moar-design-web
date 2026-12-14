@@ -1327,7 +1327,18 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
  .before18 .other18{width:145px;justify-content:space-between;margin-top:2px}
 }
 </style><style>.seriesNo{font:normal 500 1.26em/1 var(--serif);color:var(--clay);letter-spacing:.012em;white-space:nowrap}.card .title:has(.seriesNo){align-items:baseline;justify-content:flex-start;column-gap:.35em}#jTiles i{font-style:normal;letter-spacing:.012em}.house14>span{white-space:nowrap}</style>
-</head>
+<style>
+#jinsan>a[hidden]{display:none}
+.complexBar{display:flex;gap:clamp(20px,3.6vw,60px);margin-bottom:clamp(28px,3.3vw,60px);border-bottom:1px solid var(--line)}
+.complexBar button{font-size:clamp(14px,1.25vw,21px);padding:0 0 3px;min-height:50px;color:var(--muted);letter-spacing:-.02em}
+.complexBar button[aria-pressed=true]{color:var(--ink);box-shadow:0 2px 0 currentColor;font-weight:600}
+#hanTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vw}
+#hanTiles figure>div{aspect-ratio:5/4;overflow:hidden}
+#hanTiles img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;transition:transform .9s var(--reveal)}
+#hanTiles figcaption{display:flex;align-items:center;gap:13px;margin-top:12px;font-size:clamp(15px,1.22vw,21px)}
+#hanTiles i{font:500 23px var(--serif);color:var(--clay)}
+@media(max-width:600px){.complexBar{justify-content:space-around;gap:6px}.complexBar button{font-size:clamp(13px,3.7vw,16px)}#hanTiles figure>div{aspect-ratio:3/4}#hanTiles figcaption{gap:7px;font-size:14px}#hanTiles i{font-size:19px}}
+</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
  <defs>
@@ -1346,7 +1357,7 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
 <header id="head">
  <div class="bar">
   <a class="brand" href="#top" aria-label="모아르디자인 첫 화면"><svg><use href="#brand"/></svg></a>
-  <nav aria-label="주요 메뉴" id="navi"><a href="#projects">지역별 시공사례</a><a href="#large">50평 이상</a><a href="changes.html">시공 전후</a><a href="materials.html">소재 컬렉션</a><a href="philosophy.html">설계 철학</a><a href="#jinsan">진산마을 비교</a><div class="more15"><button type="button" aria-expanded="false" aria-controls="sub15">더 보기 <span>＋</span></button><div id="sub15"><a href="#notes">설계 이야기</a><a href="#design">3D 비교</a><a href="#process">진행 과정</a><a href="#studio">스튜디오</a>
+  <nav aria-label="주요 메뉴" id="navi"><a href="#projects">지역별 시공사례</a><a href="#large">50평 이상</a><a href="changes.html">시공 전후</a><a href="materials.html">소재 컬렉션</a><a href="philosophy.html">설계 철학</a><a href="#jinsan">단지별 비교</a><div class="more15"><button type="button" aria-expanded="false" aria-controls="sub15">더 보기 <span>＋</span></button><div id="sub15"><a href="#notes">설계 이야기</a><a href="#design">3D 비교</a><a href="#process">진행 과정</a><a href="#studio">스튜디오</a>
   </div></div></nav>
   <div class="tools"><a class="inquire" data-consult href="https://talk.naver.com/wfw1qyp" target="_blank" rel="noopener noreferrer" title="네이버 톡톡으로 상담하기 (새 창)" aria-description="네이버 톡톡으로 연결됩니다. 새 창에서 열기"><svg class="talkMark" aria-hidden="true"><use href="#talkMark"/></svg>상담 문의</a>
   <button id="burger" aria-label="메뉴 열기" aria-controls="navi" aria-expanded="false"><span></span><span></span></button></div>
@@ -1475,12 +1486,22 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
 <a class="other18" href="materials.html">소재로 찾는 시공사례 <svg class="arr15" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16" stroke="currentColor" stroke-width="1.45" fill="none"/></svg></a>
 </div></div>
 </section>
-<section id="jinsan" class="block page" aria-labelledby="jTitle">
-  <a href="jinsan.html">
+<section id="jinsan" class="block page" aria-label="단지별 비교">
+  <div class="complexBar" role="group" aria-label="비교할 단지 선택">
+    <button type="button" aria-pressed="true" aria-controls="jinPick" data-complex="jinPick">진산마을 삼성 5차</button>
+    <button type="button" aria-pressed="false" aria-controls="hanPick" data-complex="hanPick">서울숲 한진타운</button>
+  </div>
+  <a id="jinPick" href="jinsan.html">
    <div class="jFeature"><div><p class="over">진산마을 삼성 5차 &nbsp; / &nbsp; 50평</p><h2 id="jTitle" lang="en">Three <i>Homes</i></h2></div>
     <div><h3>같은 단지, 세 집의 다른 선택</h3><p>거실과 주방, 현관과 욕실을 공간별로 나란히 살펴보세요.</p></div></div>
    <div id="jTiles"></div>
    <span class="rule">진산마을 세 집 비교하기 <svg aria-hidden="true"><use href="#arr"/></svg></span>
+  </a>
+  <a id="hanPick" href="hanjin.html" hidden>
+   <div class="jFeature"><div><p class="over">서울숲 한진타운 &nbsp; / &nbsp; 31평 · 23평</p><h2 lang="en">Two <i>Homes</i></h2></div>
+   <div><h3>싱크대 앞에 서면 무엇이 보일까요?</h3><p>주방 창을 마주하는 집과 거실을 마주하는 집을 비교해 보세요.</p></div></div>
+   <div id="hanTiles"><figure><div><img loading="lazy" src="moar3/9fc00b7bf64305544d.webp" alt="창 아래에 둔 싱크대"></div><figcaption><i>I</i>31평</figcaption></figure><figure><div><img loading="lazy" src="moar3/ee3ddeb9df147c6134.webp" alt="거실을 향해 돌린 싱크대"></div><figcaption><i>II</i>23평</figcaption></figure></div>
+   <span class="rule">서울숲 한진타운 두 집 비교하기 <svg aria-hidden="true"><use href="#arr"/></svg></span>
   </a>
  </section>
  <section id="notes" aria-labelledby="notesTitle">
@@ -1753,6 +1774,13 @@ $('#jTiles').innerHTML=[187831,202422,204428].map((id,i)=>{
  const w=works.find(w=>w.id===id);
  return '<figure><div>'+photo(i===0?w.spot:w.compare[i===1?'living':'kitchen'],w.name+' · '+w.feature,'loading="lazy"')+'</div><figcaption><i>'+w.name.slice(-1).normalize('NFKC')+'</i>'+['복도 정원','월넛 벽','대면형 주방'][i]+'</figcaption></figure>';
 }).join('');
+const complexButtons=all('[data-complex]');
+for(const button of complexButtons)button.addEventListener('click',()=>{
+ for(const el of complexButtons){
+  el.setAttribute('aria-pressed',String(el===button));
+  document.getElementById(el.dataset.complex).hidden=el!==button;
+ }
+});
 const secondary=$('#moreRegions');
 let chosenRegion='';
 const areaMap={
@@ -1937,7 +1965,12 @@ window.addEventListener('message',e=>{
  const frame=project.querySelector('iframe');
  if(!project.open||!frame||frame.contentWindow!==e.source||(location.protocol!=='file:'&&e.origin!==location.origin))return;
  if(e.data==='moar:close'){project.close();return;}
- if(typeof e.data==='string'&&/^moar:related:[0-9]+$/.test(e.data)){openWork(Number(e.data.split(':')[2]));return}
+ if(typeof e.data==='string'&&/^moar:related:[0-9]+$/.test(e.data)){
+  const id=Number(e.data.split(':')[2]);
+  if(!works.some(w=>w.id===id))return;
+  if(/^#project-[0-9]+$/.test(location.hash))history.replaceState(null,'','#project-'+id);
+  openWork(id);return
+ }
  if(e.data!=='moar:next')return;
  const group=lookingLarge?order14:groupFor(),route=group.length>1&&group.includes(selected)?group:works;
  const next=route[(route.indexOf(selected)+1)%route.length];
