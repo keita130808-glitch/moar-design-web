@@ -15,7 +15,13 @@
     } catch { return ''; }
   }
   let choice = read();
-  let requested = false, registered = false, ready = false, queued = 0;
+  // A pre-existing v1 yes covers views and TalkTalk only.
+  const networkKey = 'moar.channels.v1';
+  function networkChoice() {
+    try { return localStorage.getItem(networkKey) === 'yes'; } catch { return false; }
+  }
+  let channels = choice === 'yes' && networkChoice();
+  let requested = false, registered = false, ready = false, queued = [];
   const css = document.createElement('style');
   css.textContent = `
 #moar-prefs, #moar-settings{font:400 13px/1.55 Manrope,Pretendard,system-ui,sans-serif;color:#3d382f;letter-spacing:-.015em}
@@ -54,9 +60,9 @@
   if (site === 'Main' && !choice) panel.setAttribute('data-first','');
   panel.setAttribute('data-nosnippet','');
   panel.innerHTML = `
-    <p>네이버 애널리틱스 쿠키를 사용해 페이지 조회와 톡톡 버튼 클릭을 집계해도 될까요?</p>
+    <p>네이버 애널리틱스 쿠키를 사용해 페이지 조회와 톡톡·외부 채널 링크 클릭을 집계해도 될까요?</p>
     <details><summary>수집 항목과 설정 방법</summary>
-      <p>동의하면 네이버에 방문 주소, 유입 경로, 방문 시각, 쿠키, 브라우저 정보와 톡톡 버튼을 누른 페이지가 전달됩니다. 상담 내용은 수집하지 않습니다.</p>
+      <p>동의하면 네이버에 방문 주소, 유입 경로, 방문 시각, 쿠키, 브라우저 정보와 링크를 누른 페이지·채널·버튼 구분이 전달됩니다. 유튜브, 네이버 블로그, 오늘의집, 인스타그램, 네이버 플레이스와 톡톡 클릭을 집계하며 상담 내용은 수집하지 않습니다.</p>
       <p>분석 자료는 1년간 보관됩니다. 거절해도 모든 기능을 이용할 수 있고, 페이지 하단 ‘방문 통계 설정’에서 언제든 선택을 바꿀 수 있습니다.</p>
       <a href="https://help.naver.com/service/9864/contents/15398?lang=ko&amp;osType=PC" target="_blank" rel="noopener noreferrer">네이버 수집 항목 보기 ↗</a>
     </details>
@@ -66,12 +72,17 @@
   function show(on) {
     panel.hidden = !on;
     open.setAttribute('aria-expanded', String(on));
-    for (const b of buttons) b.setAttribute('aria-pressed',String(b.value === choice));
+    const limited = choice === 'yes' && !channels;
+    panel.querySelector('p').textContent = limited
+      ? '지금은 조회와 톡톡 클릭만 집계합니다. 외부 채널 클릭까지 동의하시겠어요? 닫으면 기존 설정을 유지하고, 거절하면 모든 집계를 중단합니다.'
+      : '네이버 애널리틱스 쿠키를 사용해 페이지 조회와 톡톡·외부 채널 링크 클릭을 집계해도 될까요?';
+    for (const b of buttons) b.setAttribute('aria-pressed',String(b.value === choice && !limited));
     if (!on) panel.querySelector('details').open = false;
   }
-  function send() {
+  function send(category, action) {
+    if (category !== 'TalkTalk' && !channels) return;
     if (choice !== 'yes' || !registered) return;
-    try { window.wcs.event('TalkTalk', site); } catch { /* Never interrupt the link. */ }
+    try { window.wcs.event(category, action); } catch { /* Never interrupt the link. */ }
   }
   function start() {
     if (choice !== 'yes' || registered) return;
@@ -82,7 +93,7 @@
         window.wcs_add.wa = wa;
         window.wcs_do();
         registered = true;
-        while (queued > 0) { queued--; send(); }
+        while (queued.length) send(...queued.shift());
       } catch { /* Analytics is optional. */ }
     } else if (!requested) {
       requested = true;
@@ -90,14 +101,16 @@
       script.async = true;
       script.src = 'https://wcs.pstatic.net/wcslog.js';
       script.onload = () => { ready = true; start(); };
-      script.onerror = () => { queued = 0; };
+      script.onerror = () => { queued.length = 0; };
       document.head.append(script);
     }
   }
-  function sync(v) {
+  function sync(v, extended = networkChoice()) {
+    channels = v === 'yes' && extended;
+    if (!channels) queued = queued.filter(([category]) => category === 'TalkTalk');
     const prev = choice;
     choice = v;
-    if (choice !== 'yes') queued = 0;
+    if (choice !== 'yes') queued.length = 0;
     show(!choice);
     if (choice !== prev) start();
   }
@@ -112,19 +125,30 @@
   });
   for (const b of buttons) b.onclick = () => {
     panel.removeAttribute('data-first');
-    try { localStorage.setItem(choiceKey, b.value); } catch { /* This view only. */ }
-    sync(b.value);
+    try {
+      localStorage.setItem(networkKey, b.value);
+      localStorage.setItem(choiceKey, b.value);
+    } catch { /* This view only. */ }
+    sync(b.value, b.value === 'yes');
   };
   window.addEventListener('storage', e => {
-    if (e.key === choiceKey || e.key === null) sync(read());
+    if (e.key === choiceKey || e.key === networkKey || e.key === null) sync(read());
   });
   window.addEventListener('pageshow', e => { if (e.persisted) sync(read()); });
+  const networkHosts = {"www.youtube.com":"YouTube","youtu.be":"YouTube","blog.naver.com":"NaverBlog","o2o.ohou.se":"Ohouse","contents.ohou.se":"Ohouse","www.instagram.com":"Instagram","map.naver.com":"NaverPlace"};
   document.addEventListener('click', e => {
     if (choice !== 'yes' || !e.isTrusted || e.defaultPrevented) return;
     const a = e.target.closest?.('a[href]');
-    if (a?.href !== 'https://talk.naver.com/wfw1qyp') return;
-    if (registered) send();
-    else if (requested && !ready && queued < 10) queued++;
+    if (!a) return;
+    let category = 'TalkTalk', action = site;
+    if (a.href !== 'https://talk.naver.com/wfw1qyp') {
+      category = a.dataset.network;
+      action = a.dataset.action;
+      if (!channels || !category || a.protocol !== 'https:' || networkHosts[a.hostname] !== category ||
+          !action || !/^[A-Za-z][A-Za-z0-9]{0,54}$/.test(action) || !action.startsWith(site)) return;
+    }
+    if (registered) send(category, action);
+    else if (requested && !ready && queued.length < 10) queued.push([category, action]);
   });
   show(!choice);
   start();
