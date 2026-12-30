@@ -21,6 +21,14 @@
     try { return localStorage.getItem(networkKey) === 'yes'; } catch { return false; }
   }
   let channels = choice === 'yes' && networkChoice();
+  const profileKey = 'moar.profile.v1';
+  const pdf = document.querySelector('a[download][href="moar-design-profile.pdf"]');
+  const profilePage = !!pdf && ['Main','Company','ProjectIndex','Philosophy'].includes(site);
+  function profileChoice() {
+    try { return localStorage.getItem(profileKey) === 'yes'; } catch { return false; }
+  }
+  let profile = choice === 'yes' && profileChoice();
+  let generation = 0;
   let requested = false, registered = false, ready = false, queued = [];
   const css = document.createElement('style');
   css.textContent = `
@@ -44,6 +52,12 @@
 #moar-prefs[data-first]{position:absolute;top:calc(var(--bar,78px) + 18px);bottom:auto;right:var(--pad,5vw);left:auto;z-index:7}
 @media(max-width:820px){#moar-prefs[data-first]{width:min(360px,calc(100% - 2 * var(--pad,6vw)))}}
 @media(max-height:470px){#moar-prefs[data-first]{top:85px;max-height:calc(100dvh - 98px)}}
+#moar-prefs[data-inline]:not([hidden]){position:static;width:min(940px,90%);max-height:none;margin:16px auto;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 175px;align-items:center;column-gap:22px;box-shadow:none}
+#moar-prefs[data-inline] p{margin:0}
+#moar-prefs[data-inline] details{grid-column:1}
+#moar-prefs[data-inline] .moar-options{grid-area:1/2/3/3;margin:0}
+@media(max-width:740px){#moar-prefs[data-inline]:not([hidden]){display:block;margin:12px auto;padding:11px 13px}#moar-prefs[data-inline] .moar-options{margin-top:6px}}
+a[download][aria-busy=true]{cursor:progress;opacity:.75}
 @media print{#moar-prefs,#moar-settings{display:none!important}}
 `;
   document.head.append(css);
@@ -67,21 +81,50 @@
       <a href="https://help.naver.com/service/9864/contents/15398?lang=ko&amp;osType=PC" target="_blank" rel="noopener noreferrer">네이버 수집 항목 보기 ↗</a>
     </details>
     <div class="moar-options"><button type="button" value="no">거절</button><button type="button" value="yes">동의</button></div>`;
-  document.body.append(panel);
+  if (profilePage) {
+    panel.querySelector('details p').append(' 지명원은 PDF 다운로드 요청과 브라우저 수신 완료를, 상업공간은 전화 버튼 클릭도 집계합니다. 전화번호와 기기 저장 여부는 수집하지 않습니다.');
+  }
+  const inline = site === 'Company' || site === 'ProjectIndex';
+  const firstVisit = !choice || (choice === 'yes' && profilePage && !profile);
+  if (inline && firstVisit) {
+    panel.setAttribute('data-inline','');
+    document.querySelector('main').before(panel);
+  } else document.body.append(panel);
   const buttons = [...panel.querySelectorAll('button')];
   function show(on) {
     panel.hidden = !on;
     open.setAttribute('aria-expanded', String(on));
-    const limited = choice === 'yes' && !channels;
+    const limited = choice === 'yes' && (!channels || (profilePage && !profile));
     panel.querySelector('p').textContent = limited
       ? '지금은 조회와 톡톡 클릭만 집계합니다. 외부 채널 클릭까지 동의하시겠어요? 닫으면 기존 설정을 유지하고, 거절하면 모든 집계를 중단합니다.'
       : '네이버 애널리틱스 쿠키를 사용해 페이지 조회와 톡톡·외부 채널 링크 클릭을 집계해도 될까요?';
+    if (profilePage) panel.querySelector('p').textContent = limited
+      ? '방문 통계에 지명원 다운로드 요청·수신과 외부 채널·전화 클릭도 포함할까요? 닫으면 기존 설정이 유지되고, 거절하면 집계가 중단됩니다.'
+      : '네이버 애널리틱스 쿠키로 페이지 조회, 지명원 PDF 요청·수신, 톡톡·전화·외부 채널 클릭을 집계해도 될까요?';
+    if (limited && profilePage && !panel.querySelector('.keep')) {
+      const keep = document.createElement('button');
+      keep.className = 'keep';
+      keep.type = 'button';
+      keep.textContent = '닫기';
+      keep.onclick = () => { panel.removeAttribute('data-inline'); panel.removeAttribute('data-first'); show(false); };
+      panel.querySelector('.moar-options').append(keep);
+    }
+    if (panel.querySelector('.keep')) panel.querySelector('.keep').style.display = limited ? '' : 'none';
     for (const b of buttons) b.setAttribute('aria-pressed',String(b.value === choice && !limited));
     if (!on) panel.querySelector('details').open = false;
   }
+  function allowed(category) {
+    if (choice !== 'yes') return false;
+    if (['ProfileRequest','ProfileDownload','Commercial'].includes(category)) return profilePage && profile;
+    return category === 'TalkTalk' || channels;
+  }
+  function track(category, action) {
+    if (!allowed(category)) return;
+    if (registered) send(category, action);
+    else if (requested && !ready && queued.length < 10) queued.push([category, action]);
+  }
   function send(category, action) {
-    if (category !== 'TalkTalk' && !channels) return;
-    if (choice !== 'yes' || !registered) return;
+    if (!allowed(category) || !registered) return;
     try { window.wcs.event(category, action); } catch { /* Never interrupt the link. */ }
   }
   function start() {
@@ -105,18 +148,21 @@
       document.head.append(script);
     }
   }
-  function sync(v, extended = networkChoice()) {
+  function sync(v, extended = networkChoice(), opted = profileChoice()) {
+    profile = v === 'yes' && opted;
+    if (!profile) generation++;
     channels = v === 'yes' && extended;
-    if (!channels) queued = queued.filter(([category]) => category === 'TalkTalk');
+
     const prev = choice;
     choice = v;
-    if (choice !== 'yes') queued.length = 0;
+    queued = queued.filter(([category]) => allowed(category));
     show(!choice);
     if (choice !== prev) start();
   }
   open.onclick = () => {
-    const first = panel.hasAttribute('data-first');
+    const first = panel.hasAttribute('data-first') || panel.hasAttribute('data-inline');
     panel.removeAttribute('data-first');
+    panel.removeAttribute('data-inline');
     show(first || panel.hidden);
     if (!panel.hidden) panel.querySelector('summary').focus({preventScroll:true});
   };
@@ -125,31 +171,94 @@
   });
   for (const b of buttons) b.onclick = () => {
     panel.removeAttribute('data-first');
+    panel.removeAttribute('data-inline');
     try {
+      if (profilePage || b.value === 'no') localStorage.setItem(profileKey, b.value);
       localStorage.setItem(networkKey, b.value);
       localStorage.setItem(choiceKey, b.value);
     } catch { /* This view only. */ }
-    sync(b.value, b.value === 'yes');
+    sync(b.value, b.value === 'yes', profilePage && b.value === 'yes');
   };
   window.addEventListener('storage', e => {
-    if (e.key === choiceKey || e.key === networkKey || e.key === null) sync(read());
+    if (e.key === choiceKey || e.key === networkKey || e.key === profileKey || e.key === null) sync(read());
   });
   window.addEventListener('pageshow', e => { if (e.persisted) sync(read()); });
   const networkHosts = {"www.youtube.com":"YouTube","youtu.be":"YouTube","blog.naver.com":"NaverBlog","o2o.ohou.se":"Ohouse","contents.ohou.se":"Ohouse","www.instagram.com":"Instagram","map.naver.com":"NaverPlace"};
+  // Download without JavaScript or without consent uses the original public PDF link.
+  let pending = false;
+  async function deliver(a) {
+    const token = generation;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    const label = a.getAttribute('aria-label');
+    const caption = a.querySelector('span') || a;
+    const title = caption.textContent;
+    const busy = state => {
+      if (state) {
+        a.setAttribute('aria-busy','true');
+        a.setAttribute('aria-label','PDF 받는 중');
+        caption.textContent = 'PDF 받는 중…';
+      } else {
+        a.removeAttribute('aria-busy');
+        if (label === null) a.removeAttribute('aria-label'); else a.setAttribute('aria-label',label);
+        caption.textContent = title;
+      }
+    };
+    pending = true;
+    busy(true);
+    track('ProfileRequest',site);
+    try {
+      const res = await fetch(a.href,{credentials:'omit',mode:'same-origin',signal:controller.signal});
+      if (res.status !== 200 || !/^application\/pdf\b/i.test(res.headers.get('Content-Type') || '')) throw Error();
+      const bytes = await res.arrayBuffer();
+      if (bytes.byteLength !== 6220420) throw Error();
+      const digest = await crypto.subtle.digest('SHA-256',bytes);
+      const id = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,'0')).join('');
+      if (id !== '3a9838a4aa1bfcbc13479b8690b474ad73b9bb6e752860cd6234c948538cdde8') throw Error();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+      link.download = a.download;
+      link.hidden = true;
+      document.body.append(link);
+      try { link.click(); } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href),60000);
+      }
+      if (generation === token) track('ProfileDownload',site);
+    } catch {
+      // Native retry for e.g. unsupported browsers or stale versions. No delivery event.
+      a.click();
+    } finally {
+      clearTimeout(timer);
+      busy(false);
+      pending = false;
+    }
+  }
   document.addEventListener('click', e => {
     if (choice !== 'yes' || !e.isTrusted || e.defaultPrevented) return;
     const a = e.target.closest?.('a[href]');
     if (!a) return;
+    if (profilePage && profile && a === pdf && a.href === origin + '/moar-design-profile.pdf') {
+      if (e.button || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey || !window.fetch || !window.AbortController ||
+          !window.crypto?.subtle || !URL.createObjectURL || !('download' in a)) return;
+      e.preventDefault();
+      if (!pending) deliver(a);
+      return;
+    }
+    if (site === 'Company' && a.dataset.commercialContact === 'phone' && a.href === 'tel:050713832168') {
+      track('Commercial','CompanyPhone');
+      return;
+    }
     let category = 'TalkTalk', action = site;
+    if (site === 'Company' && a.dataset.commercialContact === 'talk') action = 'CompanyCommercial';
     if (a.href !== 'https://talk.naver.com/wfw1qyp') {
       category = a.dataset.network;
       action = a.dataset.action;
       if (!channels || !category || a.protocol !== 'https:' || networkHosts[a.hostname] !== category ||
           !action || !/^[A-Za-z][A-Za-z0-9]{0,54}$/.test(action) || !action.startsWith(site)) return;
     }
-    if (registered) send(category, action);
-    else if (requested && !ready && queued.length < 10) queued.push([category, action]);
+    track(category, action);
   });
-  show(!choice);
+  show(firstVisit);
   start();
 })();
