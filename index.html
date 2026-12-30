@@ -1533,7 +1533,44 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
   #head #sub15{max-height:calc(100svh - var(--bar) - 24px);overflow:auto}
   @media(min-width:841px) and (max-width:1120px){#head #navi{gap:clamp(7px,calc(3vw - 18px),15px)}#head #navi a,#head #navi .more15 button{font-size:clamp(12px,1.2vw,13px)}}
   @media(min-width:841px) and (max-width:930px){#head .bar{margin-inline:2vw;column-gap:6px}#head .brand{width:111px}#head .inquire{padding-inline:8px}}
-  </style><script defer src="moar-level-v10.js"></script></head>
+  </style><script defer src="moar-level-v10.js"></script><style id="profile-entry">
+#head .profileQuick11{display:none}
+@media(min-width:841px){
+ #head .bar{grid-template-columns:auto minmax(0,1fr) auto}
+ #head #navi .profileTop11{display:inline-flex;align-items:center;justify-content:center;line-height:1.45;min-height:39px;padding:0 clamp(9px,.94vw,18px);background:#fbf8f0;color:#352c23;font-weight:600;text-shadow:none;transition:background .25s,color .25s}
+ #head #navi .profileTop11::after{display:none}
+ #head.solid #navi .profileTop11,#head #navi .profileTop11:hover{background:#493e31;color:#fff}
+ #head.solid #navi .profileTop11:hover{background:#2b241e}
+}
+@media(min-width:841px) and (max-width:1120px){
+ #head #navi .profileTop11{padding-inline:5px;min-height:35px}
+ #head #navi{gap:clamp(8px,calc(2.6vw - 13px),14px)}
+}
+@media(min-width:1121px) and (max-width:1200px){#head #navi{gap:clamp(14px,calc(4vw - 30px),18px)}}
+@media(max-width:840px){
+ #head .profileQuick11{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;margin-right:15px;color:#352c23;font-size:13px;font-weight:600;letter-spacing:-.025em;line-height:1.25;white-space:nowrap;position:relative;text-shadow:none}
+ #head .profileQuick11:before{content:"";position:absolute;inset:4px 0;background:#fbf8f0;z-index:-1}
+ #head.solid .profileQuick11,#head.navOpen .profileQuick11{color:#fff}
+ #head.solid .profileQuick11:before,#head.navOpen .profileQuick11:before{background:#493e31}
+ #head .profileQuick11 svg{width:12px;height:12px}
+ #head .tools{flex-shrink:0;white-space:nowrap}
+}
+@media(max-width:540px){
+ #head .profileQuick11 .long11{display:none}
+ #head .profileQuick11{margin-right:12px;padding-inline:10px}
+ #head #burger{margin-left:9px}
+ #head .brand{max-width:34vw}
+ #head .inquire{padding-inline:0;gap:6px}
+}
+@media(max-width:375px){
+ #head .bar{margin-inline:4vw}
+ #head .brand{max-width:31vw}
+ #head .profileQuick11{margin-right:9px;padding-inline:8px;gap:4px}
+ #head #burger{margin-left:4px}
+}
+@media(max-width:344px){#head .profileQuick11 svg{display:none}#head .inquire{gap:4px}}
+#head .profileQuick11:focus-visible,#head #navi .profileTop11:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs">
  <defs>
@@ -1552,9 +1589,9 @@ body:has(#openArea16[aria-expanded=true]) #talkDock{display:none!important}
 <header id="head">
  <div class="bar">
   <a class="brand" href="#top" aria-label="모아르디자인 첫 화면"><svg><use href="#brand"/></svg></a>
-  <nav aria-label="주요 메뉴" id="navi"><a href="#projects">지역별 시공사례</a><a href="projects.html">시공실적</a><a href="company.html#commercial">상업공간</a><a href="changes.html">시공 전후</a><a href="#jinsan">단지별 비교</a><a href="philosophy.html">설계 철학</a><a href="company.html">회사소개서(지명원)</a><a class="maglink" href="magazine.html" lang="en">MAGAZINE</a><div class="more15"><button type="button" aria-expanded="false" aria-controls="sub15">더 보기 <span>＋</span></button><div id="sub15"><a href="company.html#commercial-consult">상업공간 상담</a><a href="#large">50평 이상</a><a href="materials.html">소재 컬렉션</a><a href="#notes">설계 이야기</a><a href="#design">3D 비교</a><a href="#process">진행 과정</a><a href="#studio">스튜디오</a>
+  <nav aria-label="주요 메뉴" id="navi"><a href="#projects">지역별 시공사례</a><a href="projects.html">시공실적</a><a href="company.html#commercial">상업공간</a><a href="changes.html">시공 전후</a><a href="#jinsan">단지별 비교</a><a href="philosophy.html">설계 철학</a><a href="company.html" class="profileTop11">회사소개서(지명원)</a><a class="maglink" href="magazine.html" lang="en">MAGAZINE</a><div class="more15"><button type="button" aria-expanded="false" aria-controls="sub15">더 보기 <span>＋</span></button><div id="sub15"><a href="company.html#commercial-consult">상업공간 상담</a><a href="#large">50평 이상</a><a href="materials.html">소재 컬렉션</a><a href="#notes">설계 이야기</a><a href="#design">3D 비교</a><a href="#process">진행 과정</a><a href="#studio">스튜디오</a>
   </div></div></nav>
-  <div class="tools"><a class="inquire" data-consult href="https://talk.naver.com/wfw1qyp" target="_blank" rel="noopener noreferrer" title="네이버 톡톡으로 상담하기 (새 창)" aria-description="네이버 톡톡으로 연결됩니다. 새 창에서 열기"><svg class="talkMark" aria-hidden="true"><use href="#talkMark"/></svg>상담 문의</a>
+  <div class="tools"><a class="profileQuick11" href="company.html" aria-label="회사소개서(지명원) 바로가기"><span><span class="long11">회사소개서(</span>지명원<span class="long11">)</span></span><svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M2 14 14 2M3 2h11v11" stroke="currentColor" stroke-width="1.35"/></svg></a><a class="inquire" data-consult href="https://talk.naver.com/wfw1qyp" target="_blank" rel="noopener noreferrer" title="네이버 톡톡으로 상담하기 (새 창)" aria-description="네이버 톡톡으로 연결됩니다. 새 창에서 열기"><svg class="talkMark" aria-hidden="true"><use href="#talkMark"/></svg>상담 문의</a>
   <button id="burger" aria-label="메뉴 열기" aria-controls="navi" aria-expanded="false"><span></span><span></span></button></div>
  </div>
 </header>
